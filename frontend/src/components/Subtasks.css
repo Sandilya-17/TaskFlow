@@ -1,0 +1,107 @@
+.tf-subtasks {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid rgba(128,128,128,.18);
+  border-radius: 12px;
+  background: rgba(128,128,128,.035);
+}
+
+.tf-subtasks-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.tf-subtasks-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tf-subtasks-progress {
+  height: 6px;
+  border-radius: 20px;
+  background: rgba(128,128,128,.18);
+  margin: 14px 0;
+  overflow: hidden;
+}
+
+.tf-subtasks-progress > div {
+  height: 100%;
+  background: #6366f1;
+  border-radius: 20px;
+  transition: width .3s ease;
+}
+
+.tf-subtask-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(128,128,128,.12);
+}
+
+.tf-subtask-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tf-subtask-name small {
+  display: block;
+  opacity: .65;
+  margin-top: 4px;
+  text-transform: capitalize;
+}
+
+.tf-subtask-icon {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.tf-subtask-add {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #6366f1;
+  background: transparent;
+  border: 0;
+  padding: 12px 0 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tf-subtask-row select {
+  width: auto;
+  max-width: 140px;
+  font-size: 12px;
+}
+
+.tf-subtask-row button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media(max-width: 600px) {
+  .tf-subtask-row {
+    flex-wrap: wrap;
+  }
+
+  .tf-subtask-name {
+    min-width: 45%;
+  }
+
+  .tf-subtasks {
+    padding: 10px;
+  }
+}

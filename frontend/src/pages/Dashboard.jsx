@@ -1,0 +1,20 @@
+import useLiveProjects from '../hooks/useLiveProjects';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
+const API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const id = v => typeof v === 'object' ? v?._id || v?.id : v;
+const labels = {todo:'To do',in_progress:'In progress',done:'Completed'};
+export default function Dashboard(){
+ const [projects,P]=useState([]),[tasks,T]=useState([]),[loading,L]=useState(true),[error,E]=useState(''),[search,S]=useState('');
+ async function load(){L(true);E('');try{const [p,t]=await Promise.all([axios.get(`${API}/api/projects`),axios.get(`${API}/api/tasks`)]);P(p.data.projects||[]);T(t.data.tasks||[]);}catch(e){E(e.response?.data?.error||'Unable to load workspace');}finally{L(false);}}
+ useLiveProjects(projects.map(p => p._id || p.id), load);
+
+  useEffect(()=>{load();},[]);
+ const done=tasks.filter(t=>t.status==='done').length, active=tasks.filter(t=>t.status==='in_progress').length, overdue=tasks.filter(t=>t.status!=='done'&&t.dueDate&&new Date(t.dueDate)<new Date()).length;
+ const percent=tasks.length?Math.round(done/tasks.length*100):0;
+ const match=t=>`${t.title} ${t.description||''}`.toLowerCase().includes(search.toLowerCase());
+ const upcoming=tasks.filter(t=>t.status!=='done'&&t.dueDate&&new Date(t.dueDate)>=new Date()).sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate)).slice(0,5);
+ function taskRow(t){return <Link className="tf-task" key={id(t)} to={`/projects/${id(t.project)}`}><div><strong>{t.title}</strong><small>{t.project?.name||projects.find(p=>id(p)===id(t.project))?.name||'Project'}</small></div><span className="tf-pill">{labels[t.status]||t.status}</span>{t.dueDate&&<small>{new Date(t.dueDate).toLocaleDateString()}</small>}</Link>}
+ return <div className="main-content tf-dashboard"><header className="tf-heading"><div><small className="tf-label">WORKSPACE / OVERVIEW</small><h1>Workspace overview</h1><p>Track progress and stay ahead of deadlines.</p></div><div className="tf-actions"><button className="btn btn-secondary" onClick={load}>Refresh</button><Link className="btn btn-primary" to="/projects">Manage projects</Link></div></header>{loading?<p role="status">Loading workspace…</p>:error?<div className="card" role="alert">{error} <button className="btn btn-secondary" onClick={load}>Retry</button></div>:<><div className="tf-stats">{[['Projects',projects.length],['Total tasks',tasks.length],['In progress',active],['Completed',done],['Overdue',overdue]].map(([name,value])=><div className="card tf-stat" key={name}><small>{name}</small><strong>{value}</strong></div>)}</div><div className="tf-panels"><section className="card"><h2>Task distribution</h2><div className="tf-ring" style={{background:`conic-gradient(#6366f1 ${percent}%, var(--border) 0)`}}><div><strong>{percent}%</strong><small>Completed</small></div></div>{Object.entries(labels).map(([k,v])=><div className="tf-line" key={k}><span>{v}</span><strong>{tasks.filter(t=>t.status===k).length}</strong></div>)}</section><section className="card"><h2>Project progress</h2>{projects.length===0&&<p>No projects yet.</p>}{projects.map(p=>{const list=tasks.filter(t=>id(t.project)===id(p));const pc=list.length?Math.round(list.filter(t=>t.status==='done').length/list.length*100):0;return <Link className="tf-project" key={id(p)} to={`/projects/${id(p)}`}><div className="tf-line"><strong>{p.name}</strong><span>{pc}%</span></div><progress value={pc} max="100"/><small>{list.length} tasks</small></Link>})}</section></div><div className="tf-panels"><section className="card"><h2>Recent tasks</h2><input className="form-input" placeholder="Search tasks…" value={search} onChange={e=>S(e.target.value)} aria-label="Search tasks"/>{tasks.filter(match).slice(0,8).map(taskRow)}{!tasks.filter(match).length&&<p>No matching tasks.</p>}</section><section className="card"><h2>Upcoming deadlines</h2>{upcoming.map(taskRow)}{!upcoming.length&&<p>No upcoming deadlines.</p>}</section></div></>}</div>;
+}

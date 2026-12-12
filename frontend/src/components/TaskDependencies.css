@@ -1,0 +1,98 @@
+.tf-dependencies {
+  padding: 16px;
+  margin: 14px 0;
+  border: 1px solid rgba(128,128,128,.18);
+  border-radius: 12px;
+  background: rgba(128,128,128,.035);
+}
+
+.tf-dependency-heading,
+.tf-dependency-row,
+.tf-dependency-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tf-dependency-heading {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.tf-dependency-heading strong,
+.tf-blocked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tf-blocked {
+  background: rgba(239,68,68,.12);
+  color: #dc2626;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tf-dependency-row {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(128,128,128,.12);
+}
+
+.tf-dependency-row > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tf-dependency-row small {
+  display: block;
+  opacity: .65;
+  margin-top: 4px;
+}
+
+.tf-dependency-row button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tf-dependency-add {
+  margin-top: 14px;
+}
+
+.tf-dependency-add select {
+  flex: 1;
+  min-width: 0;
+}
+
+.tf-dependency-add button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #6366f1;
+  color: white;
+  border: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tf-dependency-add button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.tf-dependency-warning {
+  font-size: 12px;
+  color: #dc2626;
+  margin: 12px 0 0;
+}
+
+@media(max-width:600px) {
+  .tf-dependency-add {
+    flex-wrap: wrap;
+  }
+}

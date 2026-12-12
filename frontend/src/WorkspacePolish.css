@@ -1,0 +1,25 @@
+/* Workspace polish: loaded independently of page chunks */
+:root { --tf-accent: #6255e7; }
+.tf-skip { position: fixed; top: 8px; left: 8px; z-index: 2000; padding: 12px; background: var(--surface); color: var(--text); transform: translateY(-150%); }
+.tf-skip:focus { transform: none; }
+.tf-route-loading { padding: 40px; color: var(--text-light); font-weight: 600; }
+.tf-mobile-menu { display: none; }
+.workspace-main .card, .workspace-main .stat-card { border-radius: 16px; box-shadow: var(--shadow); }
+.workspace-main .main-content { animation: tf-page-enter .18s ease-out; }
+@keyframes tf-page-enter { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.workspace-main button, .sidebar a { transition: background-color .15s, color .15s, box-shadow .15s; }
+.workspace-main input:focus-visible, .workspace-main select:focus-visible, .workspace-main textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sidebar .sidebar-nav a.active { box-shadow: inset 3px 0 var(--primary); }
+:root[data-theme=dark] .sidebar-nav a:hover { background: #6255e733; color: var(--text); }
+@media(max-width:768px) {
+ nav.sidebar { position: sticky; top: 0; width: 100%; height: auto; max-height: 85dvh; }
+ nav.sidebar .tf-brand { padding: 10px 16px; }
+ .tf-mobile-menu { display: block; margin-left: auto; padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+ nav.sidebar .sidebar-nav { display: none; }
+ nav.sidebar .sidebar-nav.tf-nav-open { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); flex: 0 1 auto; max-height: 45dvh; overflow-y: auto; }
+ nav.sidebar .sidebar-footer { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 12px; }
+ nav.sidebar .sidebar-footer .tf-side-button { width: auto; flex: 1 1 auto; }
+ .workspace-main .main-content { padding: 16px; }
+ .workspace-main .tf-panels { grid-template-columns: minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) { .workspace-main .main-content { animation: none; } .workspace-main button,.sidebar a { transition: none; } }

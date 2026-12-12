@@ -1,0 +1,14 @@
+import {useEffect,useState} from 'react';
+import {workspaceApi} from '../services/workspaceApi';
+import {idOf,summarize,csvCell} from '../utils/workload';
+import './Workload.css';
+export default function Workload(){
+ const [tasks,setTasks]=useState([]),[projects,setProjects]=useState([]),[project,setProject]=useState(''),[busy,setBusy]=useState(true),[error,setError]=useState('');
+ async function load(){setBusy(true);setError('');try{const [p,t]=await Promise.all([workspaceApi('/projects'),workspaceApi('/tasks')]);setProjects(p.projects||[]);setTasks(t.tasks||[]);}catch(e){setError(e.message);}finally{setBusy(false);}}
+ useEffect(()=>{load();},[]);
+ const rows=summarize(tasks.filter(t=>!project||idOf(t.project)===project));
+ const columns=[['name','Member'],['total','Tasks'],['open','Open'],['overdue','Overdue'],['estimated','Estimated h'],['logged','Logged h'],['remaining','Remaining h']];
+ const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+ function download(){const csv=[columns.map(c=>c[1]),...rows.map(r=>columns.map(c=>r[c[0]]))].map(r=>r.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='taskflow-workload.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ return <div className="main-content tf-workload"><header><small>WORKSPACE / RESOURCES</small><h1>Team workload</h1><p>Review assignments, estimated effort and recorded hours across accessible projects.</p></header><div className="workload-toolbar"><select aria-label="Project filter" className="form-input" value={project} onChange={e=>setProject(e.target.value)}><option value="">All projects</option>{projects.map(p=><option key={idOf(p)} value={idOf(p)}>{p.name}</option>)}</select><button className="btn btn-secondary" onClick={load} disabled={busy}>Refresh</button><button className="btn btn-primary" onClick={download} disabled={busy||!!error||!rows.length}>Export CSV</button></div>{error?<p role="alert">{error}</p>:busy?<p role="status">Loading workload…</p>:<><div className="workload-kpis">{[['open','Open tasks'],['overdue','Overdue tasks'],['logged','Logged hours'],['remaining','Remaining estimated hours']].map(([k,label])=><div className="card" key={k}><small>{label}</small><strong>{Number(sum(k).toFixed(2))}</strong></div>)}</div><div className="card workload-table"><table><thead><tr>{columns.map(([k,label])=><th key={k}>{label}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.id}>{columns.map(([k])=><td key={k}>{typeof r[k]==='number'?Number(r[k].toFixed(2)):r[k]}</td>)}</tr>)}</tbody></table>{!rows.length&&<p>No tasks in this selection.</p>}</div><p>Remaining effort is estimated minus logged hours for unfinished tasks, floored at zero per task. This is not a capacity or payroll report.</p></>}</div>;
+}
